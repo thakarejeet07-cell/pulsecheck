@@ -2,13 +2,17 @@ package com.pulsecheck.controller;
 
 import com.pulsecheck.dto.AddWebsiteRequest;
 import com.pulsecheck.dto.WebsiteResponse;
-import com.pulsecheck.entity.User;
-import com.pulsecheck.entity.Website;
-import com.pulsecheck.repository.UserRepository;
-import com.pulsecheck.repository.WebsiteRepository;
+import com.pulsecheck.service.WebsiteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -16,57 +20,39 @@ import java.util.List;
 @RequestMapping("/api/websites")
 public class WebsiteController {
 
-    private final WebsiteRepository websiteRepository;
-    private final UserRepository userRepository;
+    private final WebsiteService websiteService;
 
-    public WebsiteController(WebsiteRepository websiteRepository,
-                             UserRepository userRepository) {
-        this.websiteRepository = websiteRepository;
-        this.userRepository = userRepository;
+    public WebsiteController(WebsiteService websiteService) {
+        this.websiteService = websiteService;
     }
 
     @PostMapping
     public ResponseEntity<WebsiteResponse> addWebsite(@RequestBody AddWebsiteRequest request) {
-        User owner = userRepository.findById(request.userId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        Website website = new Website();
-        website.setName(request.name());
-        website.setUrl(request.url());
-        website.setUser(owner);
-
-        Website savedWebsite = websiteRepository.save(website);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(WebsiteResponse.from(savedWebsite));
+        WebsiteResponse response = websiteService.addWebsite(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
-    public List<WebsiteResponse> getAllWebistes(@RequestParam Long userId){
-        return websiteRepository.findByUserId(userId)
-                .stream()
-                .map(WebsiteResponse::from)
-                .toList();
+    public List<WebsiteResponse> getAllWebsites(@RequestParam Long userId) {
+        return websiteService.getAllWebsites(userId);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<WebsiteResponse> getWebsiteById(@PathVariable Long id,
-                                                          @RequestParam Long userId){
-        return websiteRepository.findByIdAndUserId(id,userId)
-                .map(website -> ResponseEntity.ok(WebsiteResponse.from(website)))
+                                                          @RequestParam Long userId) {
+        return websiteService.getWebsiteById(id, userId)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteWebiste(@PathVariable Long id,
-                                              @RequestParam Long userId){
-        return websiteRepository.findByIdAndUserId(id,userId)
-                .map(website -> {
-                    websiteRepository.delete(website);
-                    return ResponseEntity.noContent().<Void>build();
+    public ResponseEntity<Void> deleteWebsite(@PathVariable Long id,
+                                              @RequestParam Long userId) {
+        boolean deleted = websiteService.deleteWebsite(id, userId);
 
-                })
-                .orElse(ResponseEntity.notFound().build());
+        if (deleted) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
     }
 }
