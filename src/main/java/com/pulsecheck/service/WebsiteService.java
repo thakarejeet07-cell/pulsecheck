@@ -1,6 +1,5 @@
 package com.pulsecheck.service;
 
-
 import com.pulsecheck.dto.AddWebsiteRequest;
 import com.pulsecheck.dto.WebsiteResponse;
 import com.pulsecheck.entity.User;
@@ -14,6 +13,7 @@ import java.util.Optional;
 
 @Service
 public class WebsiteService {
+
     private final WebsiteRepository websiteRepository;
     private final UserRepository userRepository;
 
@@ -23,8 +23,8 @@ public class WebsiteService {
         this.userRepository = userRepository;
     }
 
-    public WebsiteResponse addWebsite(AddWebsiteRequest request){
-        User user = userRepository.findById(request.userId())
+    public WebsiteResponse addWebsite(AddWebsiteRequest request) {
+        User owner = userRepository.findById(request.userId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         Website website = new Website();
@@ -36,17 +36,25 @@ public class WebsiteService {
         return WebsiteResponse.from(savedWebsite);
     }
 
-    public List<WebsiteResponse> getALlWebsites(Long userId){
+    public List<WebsiteResponse> getAllWebsites(Long userId) {
         return websiteRepository.findByUserId(userId)
                 .stream()
+                .map(WebsiteResponse::from)
+                .toList();
+    }
+
+    public Optional<WebsiteResponse> getWebsiteById(Long id, Long userId) {
+        return websiteRepository.findByIdAndUserId(id, userId)
                 .map(WebsiteResponse::from);
     }
 
-    public boolean deleteWebiste(Long id, Long userId){
+    public boolean deleteWebsite(Long id, Long userId) {
         Optional<Website> website = websiteRepository.findByIdAndUserId(id, userId);
-        if(website.isEmpty()){
+
+        if (website.isEmpty()) {
             return false;
         }
+
         websiteRepository.delete(website.get());
         return true;
     }
