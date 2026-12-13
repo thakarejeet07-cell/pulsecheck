@@ -7,6 +7,7 @@ import com.pulsecheck.entity.Website;
 import com.pulsecheck.repository.UserRepository;
 import com.pulsecheck.repository.WebsiteRepository;
 import org.springframework.stereotype.Service;
+import com.pulsecheck.exception.ResourceNotFoundException;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +26,7 @@ public class WebsiteService {
 
     public WebsiteResponse addWebsite(AddWebsiteRequest request) {
         User owner = userRepository.findById(request.userId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id " + request.userId()));
 
         Website website = new Website();
         website.setName(request.name());

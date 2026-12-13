@@ -3,6 +3,7 @@ package com.pulsecheck.controller;
 import com.pulsecheck.dto.AddWebsiteRequest;
 import com.pulsecheck.dto.WebsiteResponse;
 import com.pulsecheck.service.WebsiteService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,7 +28,7 @@ public class WebsiteController {
     }
 
     @PostMapping
-    public ResponseEntity<WebsiteResponse> addWebsite(@RequestBody AddWebsiteRequest request) {
+    public ResponseEntity<WebsiteResponse> addWebsite(@Valid @RequestBody AddWebsiteRequest request) {
         WebsiteResponse response = websiteService.addWebsite(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
