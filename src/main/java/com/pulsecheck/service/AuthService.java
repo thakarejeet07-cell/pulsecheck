@@ -1,0 +1,38 @@
+package com.pulsecheck.service;
+
+
+import com.pulsecheck.dto.RegisterRequest;
+import com.pulsecheck.dto.UserResponse;
+import com.pulsecheck.entity.User;
+import com.pulsecheck.exception.EmailAlreadyExistsException;
+import com.pulsecheck.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public UserResponse register(RegisterRequest request){
+        String email = request.email().trim().toLowerCase();
+
+        if(userRepository.existsByEmail(email)){
+            throw new EmailAlreadyExistsException("Email is already registered: " + email);
+        }
+        User user = new User();
+        user.setName(request.name().trim());
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(request.password()));
+
+        User savedUser = userRepository.save(user);
+        return UserResponse.from(savedUser);
+    }
+}

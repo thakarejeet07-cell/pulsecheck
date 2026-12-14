@@ -49,4 +49,10 @@ public class GlobalExceptionHandler {
                 500, "Internal Server Error", "Something went wrong on our side");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleEmailExists(EmailAlreadyExistsException ex){
+        ErrorResponse body = ErrorResponse.of(409, "Conflict", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
 }
