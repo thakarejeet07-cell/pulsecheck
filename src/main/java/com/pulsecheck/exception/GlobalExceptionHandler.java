@@ -55,4 +55,11 @@ public class GlobalExceptionHandler {
         ErrorResponse body = ErrorResponse.of(409, "Conflict", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex){
+        ErrorResponse body = ErrorResponse.of(401, "Unauthorized", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
+
 }

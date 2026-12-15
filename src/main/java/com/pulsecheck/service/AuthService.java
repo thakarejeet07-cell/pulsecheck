@@ -8,6 +8,8 @@ import com.pulsecheck.exception.EmailAlreadyExistsException;
 import com.pulsecheck.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.pulsecheck.dto.LoginRequest;
+import com.pulsecheck.exception.InvalidCredentialsException;
 
 @Service
 public class AuthService {
@@ -34,5 +36,21 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
         return UserResponse.from(savedUser);
+    }
+
+    public UserResponse login(LoginRequest request) {
+        String email = request.email().trim().toLowerCase();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(()->new InvalidCredentialsException("Invalid email or password"));
+
+
+        boolean passwordMatches = passwordEncoder.matches(request.password(), user.getPassword());
+
+        if (!passwordMatches) {
+            throw new InvalidCredentialsException("Invalid email or password");
+        }
+
+        return UserResponse.from(user);
     }
 }
