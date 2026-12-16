@@ -1,5 +1,6 @@
 package com.pulsecheck.controller;
 
+import com.pulsecheck.dto.AuthResponse;
 import com.pulsecheck.dto.LoginRequest;
 import com.pulsecheck.dto.RegisterRequest;
 import com.pulsecheck.dto.UserResponse;
@@ -23,14 +24,14 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request){
+    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
         UserResponse response = authService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request){
-        UserResponse response = authService.login(request);
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);
     }
 }
