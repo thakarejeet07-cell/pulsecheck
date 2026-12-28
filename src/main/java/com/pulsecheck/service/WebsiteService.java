@@ -10,7 +10,6 @@ import com.pulsecheck.repository.WebsiteRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class WebsiteService {
@@ -44,19 +43,17 @@ public class WebsiteService {
                 .toList();
     }
 
-    public Optional<WebsiteResponse> getWebsiteById(Long id, Long userId) {
-        return websiteRepository.findByIdAndUserId(id, userId)
-                .map(WebsiteResponse::from);
+    public WebsiteResponse getWebsiteById(Long id, Long userId) {
+        Website website = websiteRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Website not found with id " + id));
+
+        return WebsiteResponse.from(website);
     }
 
-    public boolean deleteWebsite(Long id, Long userId) {
-        Optional<Website> website = websiteRepository.findByIdAndUserId(id, userId);
+    public void deleteWebsite(Long id, Long userId) {
+        Website website = websiteRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Website not found with id " + id));
 
-        if (website.isEmpty()) {
-            return false;
-        }
-
-        websiteRepository.delete(website.get());
-        return true;
+        websiteRepository.delete(website);
     }
 }

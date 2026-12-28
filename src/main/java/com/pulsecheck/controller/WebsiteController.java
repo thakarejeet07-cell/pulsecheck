@@ -44,19 +44,15 @@ public class WebsiteController {
     @GetMapping("/{id}")
     public ResponseEntity<WebsiteResponse> getWebsiteById(@PathVariable Long id,
                                                           @AuthenticationPrincipal AuthenticatedUser user) {
-        return websiteService.getWebsiteById(id, user.id())
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        WebsiteResponse response = websiteService.getWebsiteById(id,user.id());
+        return ResponseEntity.ok(response);
+
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteWebsite(@PathVariable Long id,
                                               @AuthenticationPrincipal AuthenticatedUser user) {
-        boolean deleted = websiteService.deleteWebsite(id, user.id());
-
-        if (deleted) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        websiteService.deleteWebsite(id, user.id());
+        return ResponseEntity.noContent().build();
     }
 }
