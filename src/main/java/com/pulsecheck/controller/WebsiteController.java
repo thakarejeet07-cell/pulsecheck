@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.pulsecheck.dto.CheckResultResponse;
+import com.pulsecheck.service.WebsiteMonitor;
 
 import java.util.List;
 
@@ -23,9 +25,11 @@ import java.util.List;
 public class WebsiteController {
 
     private final WebsiteService websiteService;
+    private final WebsiteMonitor websiteMonitor;
 
-    public WebsiteController(WebsiteService websiteService) {
+    public WebsiteController(WebsiteService websiteService, WebsiteMonitor websiteMonitor) {
         this.websiteService = websiteService;
+        this.websiteMonitor = websiteMonitor;
     }
 
     @PostMapping
@@ -54,5 +58,13 @@ public class WebsiteController {
                                               @AuthenticationPrincipal AuthenticatedUser user) {
         websiteService.deleteWebsite(id, user.id());
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/check")
+    public CheckResultResponse checkNow(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthenticatedUser user) {
+
+        return websiteMonitor.checkNow(id, user.id());
     }
 }
