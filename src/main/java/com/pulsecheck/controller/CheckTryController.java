@@ -9,9 +9,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.pulsecheck.dto.HttpCheckResult;
 
-import java.io.IOException;
-import java.util.Map;
 
 
 @RestController
@@ -28,13 +27,11 @@ public class CheckTryController {
     }
 
     @GetMapping("/{id}/try-check")
-    public Map<String, Object> tryCheck(
+    public HttpCheckResult tryCheck(
             @PathVariable Long id,
-            @AuthenticationPrincipal AuthenticatedUser user) throws IOException, InterruptedException {
+            @AuthenticationPrincipal AuthenticatedUser user){
 
         WebsiteResponse website = websiteService.getWebsiteById(id, user.id());
-        int statusCode = httpCheckService.fetchStatusCode(website.url());
-
-        return Map.of("url", website.url(), "statusCode", statusCode);
+        return httpCheckService.check(website.url());
     }
 }
