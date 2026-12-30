@@ -62,4 +62,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
 
+    @ExceptionHandler(CheckAlreadyRunningException.class)
+    public ResponseEntity<ErrorResponse> handleCheckAlreadyRunning(CheckAlreadyRunningException ex) {
+        ErrorResponse body = ErrorResponse.of(409, "Conflict", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
 }

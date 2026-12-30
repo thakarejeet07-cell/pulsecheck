@@ -8,6 +8,7 @@ import com.pulsecheck.service.WebsiteMonitor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import com.pulsecheck.exception.CheckAlreadyRunningException;
 
 import java.util.List;
 
@@ -33,7 +34,9 @@ public class MonitoringScheduler {
                 CheckResult result = websiteMonitor.checkWebsite(website);
                 log.info("Checked website {}: {} in {} ms",
                         website.getId(), result.getStatus(), result.getResponseTimeMs());
-            } catch (Exception e){
+            } catch (CheckAlreadyRunningException e) {
+                log.info("Skipped website {}: a check is already running", website.getId());
+            } catch (Exception e) {
                 log.error("Check failed for website {}", website.getId(), e);
             }
         }

@@ -5,15 +5,22 @@ import com.pulsecheck.dto.HttpCheckResult;
 import com.pulsecheck.entity.CheckResult;
 import com.pulsecheck.entity.Website;
 import com.pulsecheck.entity.WebsiteStatus;
+import com.pulsecheck.exception.CheckAlreadyRunningException;
 import com.pulsecheck.exception.ResourceNotFoundException;
 import com.pulsecheck.repository.CheckResultRepository;
 import com.pulsecheck.repository.WebsiteRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Service
 public class WebsiteMonitor {
 
     private static final long SLOW_THRESHOLD_MS = 2000;
+
+
+    private final Set<Long> websitesBeingChecked = ConcurrentHashMap.newKeySet();
 
     private final HttpCheckService httpCheckService;
     private final WebsiteRepository websiteRepository;
@@ -36,6 +43,23 @@ public class WebsiteMonitor {
     }
 
     public CheckResult checkWebsite(Website website) {
+        Long websiteId = website.getId();
+
+        if (!websitesBeingChecked.add(websiteId)) {
+            throw new CheckAlreadyRunningException(
+                    "A check is already running for website " + websiteId);
+        }
+
+        try {
+            return runCheck(website);
+        } finally {
+            websitesBeingChecked.remove(websiteId);
+        }
+    }
+
+    private CheckResult runCheck(Website website) {
+        slowDownForTesting(website);
+
         HttpCheckResult httpResult = httpCheckService.check(website.getUrl());
         WebsiteStatus status = decideStatus(httpResult);
 
@@ -74,5 +98,15 @@ public class WebsiteMonitor {
             return "Slow response: " + result.responseTimeMs() + " ms";
         }
         return null;
+    }
+
+    private void slowDownForTesting(Website website) {
+        if (Long.valueOf(11L).equals(website.getId())) {
+            try {
+                Thread.sleep(8000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 }
